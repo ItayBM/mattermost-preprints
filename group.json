@@ -1,10 +1,11 @@
 {
-  "report_prefixes": ["CERN-TH"],
-  "affiliations": ["CERN"],
-  "match": "report",
+  "report_prefixes": [],
+  "affiliations": [
+    "Technion"
+  ],
+  "match": "affiliation",
   "primary_categories": [],
-  "check_first_page": true,
-  "year_in_pdf_search": true,
+  "check_first_page": false,
   "lookback_days": 10,
   "max_posts": 5,
   "include_abstract": true
