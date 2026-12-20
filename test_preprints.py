@@ -32,7 +32,8 @@ def record():
 class Search(unittest.TestCase):
     def setUp(self):
         self.c = dict(p.config(), report_prefixes=["ABC-TH"], affiliations=["Lab A"],
-                      primary_categories=[], include_abstract=True, check_first_page=True)
+                      primary_categories=[], include_cross_lists=False,
+                      include_abstract=True, check_first_page=True)
         self.m = record()
         mock = patch.object(p, "first_page", return_value="")
         self.page = mock.start()
@@ -74,6 +75,31 @@ class Search(unittest.TestCase):
         self.assertTrue(self.find())
         self.m["arxiv_eprints"][0]["categories"] = []
         self.assertFalse(self.find())
+
+    def test_cross_list_categories(self):
+        self.c.update(primary_categories=["quant-ph"], include_cross_lists=True)
+        self.m["arxiv_eprints"][0]["categories"] = ["cs.ET", "quant-ph", "quant-ph"]
+        self.assertEqual(list(self.find("affiliation")), [KEY])
+        self.c["include_cross_lists"] = False
+        self.assertFalse(self.find("affiliation"))
+        del self.c["include_cross_lists"]
+        self.assertFalse(self.find("affiliation"))
+
+    def test_cross_list_exclusions(self):
+        self.c.update(primary_categories=["quant-ph"], include_cross_lists=True)
+        for categories in (["cs.ET", "math.CO"], []):
+            self.m["arxiv_eprints"][0]["categories"] = categories
+            self.assertFalse(self.find("affiliation"))
+        self.m["arxiv_eprints"][0]["categories"] = ["cs.ET", "quant-ph"]
+        self.c["affiliations"] = ["Elsewhere"]
+        self.assertFalse(self.find("affiliation"))
+
+    def test_cross_list_alias_and_unrestricted(self):
+        self.c.update(primary_categories=["math-ph"], include_cross_lists=True)
+        self.assertTrue(self.find())
+        self.c["primary_categories"] = []
+        self.m["arxiv_eprints"][0]["categories"] = []
+        self.assertTrue(self.find())
 
     def test_affiliation(self):
         for value, expected in [("LAB-A, Zürich", True), ("Other, Lab A", True),
@@ -117,7 +143,8 @@ class Search(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/"config"
             for change in [dict(match="typo"), dict(max_posts=True), dict(lookback_days=0),
-                           dict(match="report", report_prefixes=[]), dict(typo=True)]:
+                           dict(match="report", report_prefixes=[]), dict(typo=True),
+                           dict(include_cross_lists="true")]:
                 path.write_text(json.dumps(dict(self.c, **change)))
                 with self.assertRaises(ValueError):
                     p.config(path)

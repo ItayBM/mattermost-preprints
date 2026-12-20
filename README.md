@@ -60,7 +60,7 @@ That's it. Both manual and automatic sends need `START_DATE`. Forking alone send
 
 - **Report numbers.** Give prefixes such as `["CERN-TH", "EXAMPLE-PH"]`, without a trailing dash or wildcard. The usual formats are a prefix followed by numeric components, e.g. `CERN-TH-2026-123` or `EXAMPLE-PH/26/04`. The optional `year_in_pdf_search` setting in the CERN example narrows expensive full-text searches to nearby years. Remove it or set it to `false` unless your numbers start with `PREFIX-YYYY`. Unusual alphanumeric schemes may need changes to `report_pattern`.
 - **Affiliations.** Supply alternatives as separate strings. The bot compares whole words, ignoring case and most punctuation, against both standardized and raw affiliations on each author. A university name includes its departments. Use a more specific phrase to narrow it down. Acknowledgements, email addresses alone and current staff lists do not qualify. Short aliases can be ambiguous.
-- **Categories.** Use `[]` for all primary categories. Otherwise the first category supplied by INSPIRE must match. Cross-lists are displayed but cannot qualify a paper. Use `math-ph` for `math.MP`.
+- **Categories.** Use `primary_categories: []` for no category restriction. Otherwise the first category supplied by INSPIRE must match by default. Set `"include_cross_lists": true` to accept a match in any listed category, including cross-lists. Use `math-ph` for `math.MP`. This Technion copy enables cross-list matching and selects `hep-ph`, `hep-th`, `hep-ex`, `hep-lat`, `quant-ph`, `gr-qc`, and `astro-ph.CO`.
 - **Late papers.** Every run revisits the last `lookback_days` calendar days in UTC (1–60), bounded by `START_DATE`. The date is the INSPIRE preprint date, falling back to its earliest date. This can precede announcement day. Increase the window after downtime. GitHub schedules can run late or be disabled after prolonged inactivity. Check the Actions tab occasionally.
 - **Volume.** If more than `max_posts` new papers match (1–25), a live run sends none. Preview them, then narrow the filters or raise the limit. Author lists are capped at 35. Very long abstracts are omitted intact.
 
@@ -91,3 +91,4 @@ python3 check_inspire.py        # live read-only checks using CERN as a referenc
 The [Tests workflow](.github/workflows/tests.yml) exercises matching, formatting, PDF extraction and delivery safeguards. Only the [Preprints workflow](.github/workflows/preprints.yml) can send. No separate server or paid API key is required.
 
 [MIT license](LICENSE)
+

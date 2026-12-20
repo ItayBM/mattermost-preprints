@@ -24,7 +24,7 @@ def config(path="group.json"):
     c = json.loads(Path(path).read_text(encoding="utf8"))
     keys = {"report_prefixes", "affiliations", "primary_categories", "match",
             "lookback_days", "max_posts", "check_first_page", "include_abstract"}
-    if set(c) - {"year_in_pdf_search"} != keys or c["match"] not in MODES:
+    if set(c) - {"year_in_pdf_search", "include_cross_lists"} != keys or c["match"] not in MODES:
         raise ValueError("Check group.json keys and match mode")
     for k in ("report_prefixes", "affiliations", "primary_categories"):
         if not isinstance(c[k], list) or any(not isinstance(v, str) or not v.strip()
@@ -44,6 +44,8 @@ def config(path="group.json"):
             raise ValueError(k)
     if type(c.get("year_in_pdf_search", False)) is not bool:
         raise ValueError("year_in_pdf_search")
+    if type(c.get("include_cross_lists", False)) is not bool:
+        raise ValueError("include_cross_lists")
     return c
 
 
@@ -245,7 +247,8 @@ def find(c, start, seen=(), *, rows=None):
             key = match[1]
             cats = list(dict.fromkeys("math-ph" if x == "math.MP" else clean(x)
                                       for x in e.get("categories") or []))
-            if c["primary_categories"] and (not cats or cats[0] not in c["primary_categories"]):
+            eligible_cats = cats if c.get("include_cross_lists", False) else cats[:1]
+            if c["primary_categories"] and not any(x in c["primary_categories"] for x in eligible_cats):
                 continue
             numbers = indexed
             if not numbers and mode != "affiliation" and not (mode == "either" and any(flags)):

@@ -4,7 +4,16 @@
     "Technion"
   ],
   "match": "affiliation",
-  "primary_categories": [],
+  "primary_categories": [
+    "hep-ph",
+    "hep-th",
+    "hep-ex",
+    "hep-lat",
+    "quant-ph",
+    "gr-qc",
+    "astro-ph.CO"
+  ],
+  "include_cross_lists": true,
   "check_first_page": false,
   "lookback_days": 10,
   "max_posts": 5,
